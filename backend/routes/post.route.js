@@ -26,7 +26,7 @@ router.post("/like/:id", protectRoute, likeAnUnlikePost);
 
 router.get("/likes/:id", protectRoute, getLikedPosts);
 
-router.get("/followings", protectRoute, getFollowingPosts);
+router.get("/following", protectRoute, getFollowingPosts);
 
 router.get("/user/:username", protectRoute, getUserPosts)
 

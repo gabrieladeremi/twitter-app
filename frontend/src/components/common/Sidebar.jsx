@@ -7,6 +7,7 @@ import { Link } from "react-router-dom";
 import { BiLogOut } from "react-icons/bi";
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useAuthUser } from '../../hooks/useAuthUser';
 import toast from 'react-hot-toast';
 
 const Sidebar = () => {
@@ -37,7 +38,8 @@ const Sidebar = () => {
         }
     })
 
-    const { data: authUser } = useQuery({ queryKey: ["authUser"] });
+    const { data: authUser } = useAuthUser();
+    
     return (
         <div className='md:flex-[2_2_0] w-18 max-w-52'>
             <div className='sticky top-0 left-0 h-screen flex flex-col border-r border-gray-700 w-20 md:w-full'>

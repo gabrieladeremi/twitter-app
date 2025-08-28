@@ -28,7 +28,7 @@ app.use(cookieParser());
 app.use("/api/auth", authRoutes);
 app.use("/api/user", userRoutes);
 app.use("/api/posts", postRoutes);
-app.use("/api/notification", notificationRoutes)
+app.use("/api/notifications", notificationRoutes)
 
 app.get("/", (req, res) => {
     res.send('Server is running');

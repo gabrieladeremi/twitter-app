@@ -7,7 +7,7 @@ export const getNotifications = async (req, res) => {
 
         const notification = await Notification.find({ to: userId })
             .sort({ createdAt: -1 })
-            .populate({ path: "from", select: "username, profileImg" });
+            .populate({ path: "from", select: "username profileImg" });
 
         await Notification.updateMany({ to: userId }, { read: true });
 

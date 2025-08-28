@@ -26,7 +26,7 @@ export const useFollow = () => {
         onSuccess: () => {
             toast.success("User followed successfully");
 
-            Promis.all([
+            Promise.all([
                 queryClient.invalidateQueries({ queryKey: ['suggestedUsers'] }),
                 queryClient.invalidateQueries({ queryKey: ['authUser'] })
             ]);

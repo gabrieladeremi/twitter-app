@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { useMutation, useQuery,useQueryClient } from '@tanstack/react-query';
-import toast from 'react-hot-toast';
+import { useMutation, useQuery } from '@tanstack/react-query';
 
 import Posts from "../../components/common/Posts";
 import ProfileHeaderSkeleton from "../../components/skeletons/ProfileHeaderSkeleton";
@@ -9,6 +8,7 @@ import EditProfileModal from "./EditProfileModal";
 import { formatMemberSinceDate } from '../../utils/date/index';
 import { useAuthUser } from "../../hooks/useAuthUser";
 import { useFollow } from "../../hooks/useFollow";
+import { updateUserProfile } from '../../hooks/updateUserProfile';
 
 import { POSTS } from "../../utils/db/dummy";
 
@@ -23,8 +23,6 @@ const ProfilePage = () => {
 
     const { data: authUser } = useAuthUser();
     
-    const queryClient = useQueryClient();
-
     const [coverImg, setCoverImg] = useState(null);
     const [profileImg, setProfileImg] = useState(null);
     const [feedType, setFeedType] = useState("posts");
@@ -53,44 +51,7 @@ const ProfilePage = () => {
         }
     });
 
-
-    const { mutate: updateProfile, isPending: isUpdatingProfile } = useMutation({
-        mutationFn: async () => {
-            try {
-                const res = await fetch(`/api/user/update`, {
-                    method: "PUT",
-                    headers: {
-                        "Content-Type": "application/json",
-                    },
-                    body: JSON.stringify({
-                        coverImg,
-                        profileImg
-                    }),
-                });
-
-                const data = await res.json();
-
-                if (!res.ok) {
-                    throw new Error(data.error || "Something went wrong")
-                }
-
-                return data;
-            } catch (error) {
-               throw new Error(error) 
-            }
-        },
-        onSuccess: () => {
-            toast.success("Profile updated successfully");
-
-            Promise.all([
-                queryClient.invalidateQueries({ queryKey: ["authUser"] }),
-                queryClient.invalidateQueries({ queryKey: ["userProfile"]}),
-            ]);
-        },
-        onError: (error) => {
-            toast.error(error)
-        }
-    });
+    const { updateProfile, isUpdatingProfile } = updateUserProfile();
 
     const isMyProfile = authUser._id === user?._id;
 
@@ -192,7 +153,11 @@ const ProfilePage = () => {
                                 {(coverImg || profileImg) && (
                                     <button
                                         className='btn btn-primary rounded-full btn-sm text-white px-4 ml-2'
-                                        onClick={() => updateProfile()}
+                                        onClick={async () => {
+                                            await updateProfile({ coverImg, profileImg });
+                                            setCoverImg(null);
+                                            setProfileImg(null);
+                                        }}
                                     >
                                         {isUpdatingProfile ? "Updating" : "Update"}
                                     </button>
